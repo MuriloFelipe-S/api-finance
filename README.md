@@ -62,9 +62,9 @@ Aplicações financeiras exigem cuidados que vão além de um CRUD comum. O `api
 | Categoria | Tecnologia Prevista | Finalidade |
 | --- | --- | --- |
 | **Segurança e Auth** | Spring Security + JWT (`OAuth2 Resource Server` / `BCrypt`) | Autenticação stateless, hash seguro de senhas e proteção contra acesso indevido (IDOR) |
-| **Testes de Integração** | Testcontainers (`postgresql`) | Testes reais contra PostgreSQL em container descartável, sem depender de H2 |
+| **Testes de Integração** | Testcontainers (`testcontainers-postgresql`) | *(Configurado na Fase 0)* Testes reais contra PostgreSQL 17 em container descartável |
 | **Documentação da API** | OpenAPI / Swagger UI (`springdoc-openapi`) | Contratos interativos e testes manuais dos endpoints com Bearer Token |
-| **Observabilidade** | Spring Boot Actuator | Endpoints de healthcheck (`/actuator/health`) e métricas operacionais |
+| **Observabilidade** | Spring Boot Actuator | *(Configurado na Fase 0)* Endpoints de healthcheck (`/actuator/health`) e `/actuator/info` |
 
 ---
 
@@ -72,7 +72,7 @@ Aplicações financeiras exigem cuidados que vão além de um CRUD comum. O `api
 
 - [x] **Setup inicial:** projeto Spring Boot `4.2.0` com Java `21` e Maven Wrapper
 - [x] **Containers otimizados:** `Dockerfile` multi-stage (`JRE 21 Alpine`) e `compose.yaml` com `PostgreSQL 17 Alpine`
-- [ ] **Fase 0 — Fundação:** configuração de perfis (`application-*.yaml`), Testcontainers e organização de pacotes
+- [x] **Fase 0 — Fundação:** configuração de perfis (`application-*.yaml`), Actuator, Testcontainers e pacote raiz `com.financeapi`
 - [ ] **Fase 1 — Segurança & Auth:** tratamento global de erros (`ProblemDetail`), migration `V1` (`users`) e autenticação JWT
 - [ ] **Fase 2 — Core Financeiro:** migrations e CRUDs de `accounts`, `categories`, `transactions` e transferências
 - [ ] **Fase 3 — Planejamento & Relatórios:** dashboard, agregações por categoria, `budgets` e `goals`
@@ -178,14 +178,20 @@ api-finance/
 ├── .mvn/wrapper/                         # Configuração do Maven Wrapper
 ├── src/
 │   ├── main/
-│   │   ├── java/finance_api/
+│   │   ├── java/com/financeapi/
 │   │   │   └── FinanceApiApplication.java
 │   │   └── resources/
-│   │       ├── application.yaml          # Configurações da aplicação
+│   │       ├── application.yaml          # Configurações base (JPA, Flyway, Actuator)
+│   │       ├── application-dev.yaml      # Perfil de desenvolvimento local
+│   │       ├── application-prod.yaml     # Perfil de produção (env vars obrigatórias)
 │   │       └── db/migration/             # Migrations SQL versionadas (Flyway)
 │   └── test/
-│       └── java/finance_api/
-│           └── FinanceApiApplicationTests.java
+│       ├── java/com/financeapi/
+│       │   ├── support/
+│       │   │   └── AbstractIntegrationTest.java
+│       │   └── FinanceApiApplicationTests.java
+│       └── resources/
+│           └── application-test.yaml     # Perfil de testes com Testcontainers
 ├── .dockerignore                         # Exclusões do contexto de build Docker
 ├── .env.example                          # Modelo de variáveis de ambiente
 ├── .gitattributes                        # Normalização de fim de linha (LF/CRLF)

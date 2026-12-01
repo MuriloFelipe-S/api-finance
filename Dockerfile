@@ -35,9 +35,7 @@ ENV JAVA_TOOL_OPTIONS="-XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=65.0 -
 USER appuser
 EXPOSE 8080
 
-# Quando adicionar spring-boot-starter-actuator, pode trocar por:
-# wget -qO- http://127.0.0.1:8080/actuator/health >/dev/null || exit 1
 HEALTHCHECK --interval=30s --timeout=3s --start-period=25s --retries=3 \
-  CMD nc -z 127.0.0.1 8080 || exit 1
+  CMD wget -qO- http://127.0.0.1:8080/actuator/health >/dev/null || exit 1
 
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
