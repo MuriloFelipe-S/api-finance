@@ -8,32 +8,32 @@ O objetivo do projeto é oferecer uma base sólida, segura e financeiramente con
 
 ## Sobre o Projeto
 
-Aplicações financeiras exigem cuidados que vão além de um CRUD comum. O `api-finance` está sendo projetado desde o início com foco em:
+Aplicações financeiras exigem cuidados que vão além de um CRUD comum. O `api-finance` é estruturado com foco em:
 
 - **Precisão monetária absoluta:** uso exclusivo de `BigDecimal` em Java e `NUMERIC(19, 2)` no PostgreSQL (nunca `double` ou `float`), evitando erros de arredondamento em cálculos de saldos e parcelas.
 - **Consistência transacional:** movimentações financeiras e transferências entre contas executadas em transações atômicas (`@Transactional`), com controle de concorrência otimista (`@Version`) nos saldos.
 - **Separação contábil correta:** transferências entre contas próprias não inflam relatórios de receitas nem de despesas.
 - **Isolamento multi-usuário:** cada usuário acessa apenas suas próprias contas, categorias, transações, orçamentos e metas.
-- **Schema versionado:** toda evolução do banco de dados é controlada exclusivamente por migrations SQL do **Flyway**, com validação estrita pelo Hibernate (`ddl-auto: validate`).
+- **Schema versionado:** toda evolução do banco de dados é controlada exclusivamente por migrations SQL do **Flyway** (`V1` a `V6`), com validação estrita pelo Hibernate (`ddl-auto: validate`).
 - **Infraestrutura enxuta:** containers baseados em **Alpine Linux** com limites explícitos de memória e CPU para evitar consumo excessivo de RAM no ambiente local e em produção.
 
 ---
 
 ## Funcionalidades e Escopo
 
-### Core Financeiro *(planejado)*
+### Core Financeiro
 - **Autenticação e Usuários:** cadastro, login stateless com JWT e criação automática de categorias iniciais padrão.
 - **Contas e Carteiras:** gestão de conta corrente, poupança, dinheiro em espécie e investimentos, arquivamento lógico e acompanhamento de saldo.
 - **Transferências entre Contas:** movimentação atômica entre duas contas do usuário sem distorcer receitas/despesas mensais.
 - **Categorias e Subcategorias:** organização de entradas (`INCOME`) e saídas (`EXPENSE`) com cor e ícone personalizáveis.
 - **Transações (Receitas e Despesas):** lançamento com status (`PENDING`, `PAID`, `CANCELED`), filtros avançados (período, categoria, conta, tipo, status, busca textual) e paginação.
 
-### Planejamento e Inteligência Financeira *(planejado)*
+### Planejamento e Inteligência Financeira
 - **Dashboard e Relatórios:** saldo consolidado, receitas vs. despesas do período, pendências a pagar/receber, distribuição de gastos por categoria e fluxo de caixa.
 - **Orçamentos Mensais (Budgets):** definição de teto de gastos por categoria/mês com acompanhamento do percentual consumido.
 - **Metas Financeiras (Goals):** objetivos como reserva de emergência ou viagens, com registro de aportes e resgates.
 
-### Recursos Avançados *(planejado)*
+### Recursos Avançados
 - **Compras Parceladas:** geração automática de `N` parcelas futuras com tratamento exato de divisão de centavos.
 - **Transações Recorrentes:** regras semanais, mensais ou anuais (salário, aluguel, assinaturas) processadas por agendamento idempotente.
 - **Cartões de Crédito e Faturas:** controle de limite, fechamento e vencimento, alocação de compras na fatura correta e pagamento debitado da conta bancária.
@@ -51,40 +51,38 @@ Aplicações financeiras exigem cuidados que vão além de um CRUD comum. O `api
 | **Camada Web** | Spring WebMVC | Starter `webmvc` | Construção da API REST, controllers, serialização JSON e filtros HTTP |
 | **Persistência / ORM** | Spring Data JPA + Hibernate | Starter `data-jpa` | Repositórios, paginação, `Specifications` e mapeamento objeto-relacional |
 | **Validação** | Jakarta Bean Validation | Starter `validation` | Validação declarativa de entrada nos DTOs (`@NotNull`, `@Positive`, etc.) |
+| **Observabilidade** | Spring Boot Actuator | Starter `actuator` | Endpoints de healthcheck (`/actuator/health`) e `/actuator/info` |
 | **Banco de Dados** | PostgreSQL | `17-alpine` | Banco relacional principal com suporte nativo a `NUMERIC`, `UUID` e índices compostos |
-| **Migrations** | Flyway + `flyway-database-postgresql` | Starter `flyway` | Versionamento determinístico do schema SQL em `src/main/resources/db/migration` |
+| **Migrations** | Flyway + `flyway-database-postgresql` | Starter `flyway` | Versionamento determinístico do schema SQL (`V1` a `V6`) |
+| **Testes de Integração** | Testcontainers (`testcontainers-postgresql`) | `2.0.5` | Testes reais contra PostgreSQL 17 em container descartável |
+| **Testes Unitários / API** | JUnit + Mockito + MockMvc | `mockito-core 5.23.0` | Base para testes unitários, de contexto e camada web |
 | **Build** | Apache Maven / Maven Wrapper | `3.10.2` (`mvnw`) | Gerenciamento de dependências e empacotamento reproduzível |
-| **Testes** | JUnit 5 + Mockito + Spring Boot Test | `mockito-core 5.23.0` | Base para testes unitários e de contexto/API |
 | **Containerização** | Docker + Docker Compose | Multi-stage Alpine | Padronização do ambiente de banco e execução isolada da API |
 
-### Stack Planejada para as Próximas Fases
+### Stack Planejada para as Próximas Etapas
 
 | Categoria | Tecnologia Prevista | Finalidade |
 | --- | --- | --- |
 | **Segurança e Auth** | Spring Security + JWT (`OAuth2 Resource Server` / `BCrypt`) | Autenticação stateless, hash seguro de senhas e proteção contra acesso indevido (IDOR) |
-| **Testes de Integração** | Testcontainers (`testcontainers-postgresql`) | *(Configurado na Fase 0)* Testes reais contra PostgreSQL 17 em container descartável |
 | **Documentação da API** | OpenAPI / Swagger UI (`springdoc-openapi`) | Contratos interativos e testes manuais dos endpoints com Bearer Token |
-| **Observabilidade** | Spring Boot Actuator | *(Configurado na Fase 0)* Endpoints de healthcheck (`/actuator/health`) e `/actuator/info` |
 
 ---
 
 ## Estado Atual do Desenvolvimento
 
-- [x] **Setup inicial:** projeto Spring Boot `4.2.0` com Java `21` e Maven Wrapper
-- [x] **Containers otimizados:** `Dockerfile` multi-stage (`JRE 21 Alpine`) e `compose.yaml` com `PostgreSQL 17 Alpine`
-- [x] **Fase 0 — Fundação:** configuração de perfis (`application-*.yaml`), Actuator, Testcontainers e pacote raiz `com.financeapi`
-- [ ] **Fase 1 — Segurança & Auth:** tratamento global de erros (`ProblemDetail`), migration `V1` (`users`) e autenticação JWT
-- [ ] **Fase 2 — Core Financeiro:** migrations e CRUDs de `accounts`, `categories`, `transactions` e transferências
-- [ ] **Fase 3 — Planejamento & Relatórios:** dashboard, agregações por categoria, `budgets` e `goals`
-- [ ] **Fase 4 — Automações:** parcelamentos, regras recorrentes e módulo de cartão de crédito/faturas
-- [ ] **Fase 5 — Hardening:** cobertura completa de testes unitários/integração, Swagger, Actuator e CI
+- [x] **Setup inicial:** projeto Spring Boot `4.2.0` com Java `21`, `Dockerfile` multi-stage e `compose.yaml` enxuto
+- [x] **Fase 0 — Fundação:** perfis (`application.yaml`, `dev`, `prod`, `test`), Actuator, Testcontainers e pacote raiz `com.financeapi`
+- [x] **Arquitetura modular:** estrutura *Package by Feature* criada com todas as classes/interfaces/enums/DTOs base documentados (`config`, `common`, `auth`, `user`, `account`, `category`, `transaction`, `budget`, `goal`, `creditcard`, `recurring`, `report`)
+- [x] **Modelagem e Banco (Flyway `V1`–`V6`):** migrations SQL criadas para todas as tabelas do domínio (`users`, `accounts`, `categories`, `credit_cards`, `credit_card_invoices`, `recurring_rules`, `transactions`, `budgets`, `financial_goals`)
+- [ ] **Implementação dos Módulos & Segurança (Fases 1–4):** implementação das entidades JPA, regras de negócio, `ProblemDetail`, Spring Security + JWT e endpoints REST *(módulo `account` em andamento)*
+- [ ] **Fase 5 — Hardening:** cobertura completa de testes unitários/integração, Swagger e CI
 
 ---
 
 ## Pré-requisitos
 
-- **Docker** e **Docker Compose** *(recomendado para subir banco e API sem instalar PostgreSQL manualmente)*
-- **Java 21 (JDK)** *(caso deseje rodar ou depurar diretamente pela IDE, como IntelliJ IDEA ou VS Code)*
+- **Docker** e **Docker Compose** *(recomendado para subir banco, API e rodar testes com Testcontainers)*
+- **Java 21 (JDK)** *(caso deseje compilar, testar ou depurar diretamente pela IDE)*
 
 ---
 
@@ -123,13 +121,9 @@ docker compose down              # Para e remove os containers (mantendo o volum
 
 ### 3. Executar pela IDE ou Maven
 
-Com o PostgreSQL ativo (local ou via `docker compose up -d postgres`), informe as variáveis de datasource definidas no `.env`:
+O perfil padrão (`dev` em [application-dev.yaml](src/main/resources/application-dev.yaml)) já aponta por padrão para `jdbc:postgresql://localhost:5432/finance_db` (`finance`/`finance123`), compatível com `docker compose up -d postgres`.
 
-- `SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/finance_db`
-- `SPRING_DATASOURCE_USERNAME=finance`
-- `SPRING_DATASOURCE_PASSWORD=finance123`
-
-Para rodar os testes via Maven Wrapper:
+Para rodar a suíte de testes (com o **Docker Desktop** aberto para o Testcontainers):
 
 ```bash
 # Linux / macOS / Git Bash
@@ -148,7 +142,7 @@ Os arquivos [Dockerfile](Dockerfile) e [compose.yaml](compose.yaml) foram config
 | Serviço | Imagem Base | Limite de RAM | Limite de CPU | Otimizações Aplicadas |
 | --- | --- | --- | --- | --- |
 | `postgres` | `postgres:17-alpine` | `256m` | `0.5` | `shared_buffers=64MB`, `work_mem=4MB`, `maintenance_work_mem=32MB`, `max_connections=30` e `healthcheck` via `pg_isready` |
-| `api` | `eclipse-temurin:21-jre-alpine` | `512m` | `1.0` | Build multi-stage (sem Maven/JDK na imagem final), usuário não-root (`appuser`), `MaxRAMPercentage=65.0` e `UseG1GC` |
+| `api` | `eclipse-temurin:21-jre-alpine` | `512m` | `1.0` | Build multi-stage (sem Maven/JDK na imagem final), usuário não-root (`appuser`), `MaxRAMPercentage=65.0`, `UseG1GC` e `HEALTHCHECK` em `/actuator/health` |
 
 - **Teto combinado de memória da stack:** `768 MB` de RAM.
 - **Cache de build:** o `Dockerfile` utiliza BuildKit cache mount (`/root/.m2`) e copia o `pom.xml` antes do código-fonte para acelerar recompilações.
@@ -179,12 +173,24 @@ api-finance/
 ├── src/
 │   ├── main/
 │   │   ├── java/com/financeapi/
+│   │   │   ├── config/                   # Configurações transversais (Security, JPA Auditing, CORS, OpenAPI)
+│   │   │   ├── common/                   # BaseEntity, exceções globais, PageResponse, usuário autenticado
+│   │   │   ├── auth/                     # Autenticação, registro e JWT
+│   │   │   ├── user/                     # Perfil e dados do usuário
+│   │   │   ├── account/                  # Contas/carteiras e transferências
+│   │   │   ├── category/                 # Categorias e subcategorias
+│   │   │   ├── transaction/              # Lançamentos, parcelamentos e Specifications
+│   │   │   ├── budget/                   # Orçamentos mensais por categoria
+│   │   │   ├── goal/                     # Metas financeiras e aportes
+│   │   │   ├── creditcard/               # Cartões de crédito e faturas mensais
+│   │   │   ├── recurring/                # Regras de recorrência e scheduler
+│   │   │   ├── report/                   # Dashboard, fluxo de caixa e agregações
 │   │   │   └── FinanceApiApplication.java
 │   │   └── resources/
 │   │       ├── application.yaml          # Configurações base (JPA, Flyway, Actuator)
 │   │       ├── application-dev.yaml      # Perfil de desenvolvimento local
 │   │       ├── application-prod.yaml     # Perfil de produção (env vars obrigatórias)
-│   │       └── db/migration/             # Migrations SQL versionadas (Flyway)
+│   │       └── db/migration/             # Migrations SQL Flyway (V1 a V6)
 │   └── test/
 │       ├── java/com/financeapi/
 │       │   ├── support/
