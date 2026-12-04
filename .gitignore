@@ -41,3 +41,6 @@ build/
 .gitattributes
 mvnw
 mvnw.cmd
+
+### Documentation ###
+docs/
